@@ -16,7 +16,7 @@
     16	블랙핑크 - Pretty Savage
     17	지수 - Earthquake
     18	데이식스 - Welcome to the Show
-    19	하츠투하츠 - 아이코닉 하트
+    19	하츠투하츠 - ICONIC HEART
     20	아일릿 - 체포하겠어
     21	키키 - Pop Off Pop Off
     22	A20 lite - Neon
@@ -35,9 +35,9 @@
     35	빅나티 - 노스탈지아
     36	데이식스 - Congratulations
     37	페노메코 - AEAO
-    38	하츠투하츠 - 버터플라이
+    38	하츠투하츠 - Butterflies
     39	선미 - 보름달
-    40	레드벨벳 - 설핀보이
+    40	레드벨벳 - Surfin' Boy
     41	Coldplay - Hymn for the Weekend
     42	DJ Shadow - Six Days
     43	릴러말즈 - 거리에서

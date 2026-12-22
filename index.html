@@ -19,9 +19,27 @@
   .tools input { flex:1; min-width:200px; padding:10px 14px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); font-size:15px; }
   .tools button { padding:10px 14px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); font-size:14px; cursor:pointer; }
   .tools button:hover { border-color:var(--accent); }
-  ol { list-style:none; margin:0; padding:0; counter-reset:n; }
+  ol { list-style:none; margin:0; padding:0; }
+  .cta { display:flex; gap:10px; margin-bottom:14px; }
+  .cta button { padding:12px 18px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:16px; font-weight:700; cursor:pointer; }
+  .cta button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .player { position:sticky; top:0; z-index:5; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; margin-bottom:18px; box-shadow:0 6px 20px rgba(0,0,0,.06); }
+  .video { aspect-ratio:16/9; background:#000; }
+  .video[hidden] { display:none; }
+  .video iframe { width:100%; height:100%; display:block; border:0; }
+  .bar { display:flex; align-items:center; gap:12px; padding:12px 16px; }
+  .now { flex:1; min-width:0; }
+  .now-title { font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .now-sub { color:var(--sub); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ctrl { display:flex; gap:6px; }
+  .ctrl button { width:42px; height:42px; border-radius:50%; border:1px solid var(--line); background:var(--bg); color:var(--ink); font-size:15px; cursor:pointer; }
+  .ctrl button:hover, .cta button:hover { border-color:var(--accent); }
+  .play { width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:var(--bg); color:var(--ink); cursor:pointer; font-size:12px; }
+  .meta { cursor:pointer; min-width:0; }
+  li.on { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+  li.on .play { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .err { color:var(--sub); font-size:12px; margin-left:6px; }
   li { display:grid; grid-template-columns:36px 1fr auto; gap:12px; align-items:center; padding:14px 16px; background:var(--card); border:1px solid var(--line); border-radius:12px; margin-bottom:8px; }
-  li::before { counter-increment:n; content:counter(n); color:var(--sub); font-variant-numeric:tabular-nums; text-align:right; font-size:14px; }
   .title { font-weight:700; }
   .artist { color:var(--sub); font-size:14px; }
   .who { margin-top:4px; display:flex; gap:4px; flex-wrap:wrap; }
@@ -31,7 +49,7 @@
   .links a { font-size:13px; text-decoration:none; color:var(--ink); border:1px solid var(--line); padding:6px 10px; border-radius:8px; white-space:nowrap; }
   .links a:hover { border-color:var(--accent); color:var(--accent); }
   footer { margin-top:28px; color:var(--sub); font-size:13px; }
-  @media (max-width:520px) { li { grid-template-columns:28px 1fr; } .links { grid-column:2; } }
+  @media (max-width:520px) { li { grid-template-columns:34px 1fr; } .links { grid-column:2; } .ctrl button { width:38px; height:38px; } }
 </style>
 </head>
 <body>
@@ -42,6 +60,26 @@
     <p class="lede">우리 반 친구들이 고른 노래 <b id="count"></b>곡. 여러 명이 고른 곡이 위에 있어요.</p>
   </header>
 
+  <div class="cta">
+    <button id="play-all" class="primary">▶ 전체 재생</button>
+    <button id="shuffle-all">🔀 섞어서 재생</button>
+  </div>
+
+  <section class="player">
+    <div id="player-wrap" class="video" hidden><div id="yt"></div></div>
+    <div class="bar">
+      <div class="now">
+        <div id="now-title" class="now-title">재생 버튼을 누르면 끝까지 알아서 이어서 틀어 줘요</div>
+        <div id="now-sub" class="now-sub">곡을 눌러 거기서부터 들을 수도 있어요</div>
+      </div>
+      <div class="ctrl">
+        <button id="prev" aria-label="이전 곡">⏮</button>
+        <button id="toggle" aria-label="재생/일시정지">▶</button>
+        <button id="next" aria-label="다음 곡">⏭</button>
+      </div>
+    </div>
+  </section>
+
   <div class="tools">
     <input id="q" type="search" placeholder="곡, 가수, 이름으로 찾기">
     <button id="shuffle">섞기</button>
@@ -50,7 +88,7 @@
 
   <ol id="list"></ol>
 
-  <footer>링크를 누르면 유튜브·멜론 검색 결과가 열려요. 곡명은 학급 게시판에 적힌 대로 옮겼어요.</footer>
+  <footer>유튜브 영상으로 재생돼요. 일부 영상은 다른 사이트에서 재생이 막혀 있어서 자동으로 다음 곡으로 넘어가요.</footer>
 </main>
 
 <script>
@@ -73,7 +111,7 @@ const songs = [
   ["Pretty Savage", "블랙핑크", ["노시영"]],
   ["Earthquake", "지수", ["노시영"]],
   ["Welcome to the Show", "데이식스", ["도승우"]],
-  ["아이코닉 하트", "하츠투하츠", ["박시율"]],
+  ["ICONIC HEART", "하츠투하츠", ["박시율"]],
   ["체포하겠어", "아일릿", ["박시율"]],
   ["Pop Off Pop Off", "키키", ["박시율"]],
   ["Neon", "A20 lite", ["박시율"]],
@@ -92,9 +130,9 @@ const songs = [
   ["노스탈지아", "빅나티", ["안지현"]],
   ["Congratulations", "데이식스", ["안지현"]],
   ["AEAO", "페노메코", ["윤아영"]],
-  ["버터플라이", "하츠투하츠", ["윤아영"]],
+  ["Butterflies", "하츠투하츠", ["윤아영"]],
   ["보름달", "선미", ["윤아영"]],
-  ["설핀보이", "레드벨벳", ["윤아영"]],
+  ["Surfin' Boy", "레드벨벳", ["윤아영"]],
   ["Hymn for the Weekend", "Coldplay", ["이성제"]],
   ["Six Days", "DJ Shadow", ["이지환"]],
   ["거리에서", "릴러말즈", ["장은비"]],
@@ -110,44 +148,165 @@ const songs = [
   ["고백", "델리스파이스", ["유현준"]],
 ];
 
+const ids = {
+  "엑소 - 첫눈": "mHe3amVvtVo",
+  "데이식스 - 한 페이지가 될 수 있게": "oYvgISKD5Y8",
+  "악뮤 - 소문의 낙원": "D54StAZFUrc",
+  "머무르 - 꿈꾸던 어른이 되었나요?": "GxChUrrY4bc",
+  "이찬혁 - 멸종위기사랑": "G5mbcsDvKo8",
+  "izi - 응급실": "xyjxIhpm8Qo",
+  "디핵 - KOKO NI ARU": "eyWa5LHxbfA",
+  "빅나티 - 벤쿠버": "jy8eGRwI9h8",
+  "빅나티 - 연애의 발명": "ioiYEu4Murg",
+  "빈지노 - Aqua Man": "Y0V_Pjfs9ew",
+  "우즈 - Drowning": "XD__iZhK4MM",
+  "화사 - Good Goodbye": "Qe8fa4b5xNU",
+  "숀 - Way Back Home": "amOSaNX7KJg",
+  "싸이 - 강남스타일": "9bZkp7q19f0",
+  "엑소 - 나비소녀": "9nkIxVcBHCQ",
+  "블랙핑크 - Pretty Savage": "VLpUsmBafMQ",
+  "지수 - Earthquake": "9v2DCHAcnFA",
+  "데이식스 - Welcome to the Show": "JqBU5BvBle8",
+  "하츠투하츠 - ICONIC HEART": "chl0R8C4NJ8",
+  "아일릿 - 체포하겠어": "wMGpj3HZjHE",
+  "키키 - Pop Off Pop Off": "bpYdX73przc",
+  "A20 lite - Neon": "RVbLS3V8zM0",
+  "에스파 - Lemonade": "4l1vwPlgoNo",
+  "뉴진스 - How Sweet": "LwG1g5kFIWM",
+  "뉴진스 - Bubble Gum": "ft70sAYrFyY",
+  "뉴진스 - Supernatural": "M5aEiDSx7kI",
+  "뉴진스 - Cookie": "VOmIplFAGeg",
+  "뉴진스 - OMG": "hc32lb0po9U",
+  "뉴진스 - Hype Boy": "iXM99GTJWsk",
+  "뉴진스 - Attention": "ma8FcJxhZnw",
+  "뉴진스 - Ditto": "haCpjUXIhrI",
+  "뉴진스 - Super Shy": "J9DlrnNlgfE",
+  "뉴진스 - ETA": "DfX4F5a6JE8",
+  "dress - 할 때만": "PjR8eWGUTls",
+  "빅나티 - 노스탈지아": "lCev6efEaY8",
+  "데이식스 - Congratulations": "lFhnhZ27j2I",
+  "페노메코 - AEAO": "jmikeoCdZmg",
+  "하츠투하츠 - Butterflies": "8BSMXu23FKM",
+  "선미 - 보름달": "BPWYN1Rml7s",
+  "레드벨벳 - Surfin' Boy": "NZP153MUpHY",
+  "Coldplay - Hymn for the Weekend": "YykjpeuMNEk",
+  "DJ Shadow - Six Days": "MgY01n03QLU",
+  "릴러말즈 - 거리에서": "XEfle_XvYiw",
+  "에이티즈 - Drip": "FjSH2YrZrWw",
+  "저스틴 비버 - Stay": "Ec7TN_11az8",
+  "아이유 - 가을 아침": "V2Mzp7ewg9M",
+  "아이유 - 드라마": "vORDkdgLzEs",
+  "악뮤 - 후라이의 꿈": "3kGAlp_PNUg",
+  "악뮤 - Love Lee": "EIz09kLzN9k",
+  "Stacey Ryan - Fall in Love Alone": "Aw1eOFJiDtE",
+  "검정치마 - Ling Ling": "wF4m652p_G4",
+  "데이식스 - 예뻤어": "Ejc__vhP2U8",
+  "델리스파이스 - 고백": "F0aPN-ZiZlA",
+};
+
 const list = document.getElementById("list");
 const q = document.getElementById("q");
+const nowTitle = document.getElementById("now-title");
+const nowSub = document.getElementById("now-sub");
+const toggleBtn = document.getElementById("toggle");
 document.getElementById("count").textContent = songs.length;
 
+let view = songs;      // order currently on screen = play queue
+let cur = -1;          // index into view
+let player = null, ready = false, pending = null, playing = false;
+
+const idOf = s => ids[`${s[1]} - ${s[0]}`];
+
 function render(items) {
+  view = items;
   list.innerHTML = "";
-  for (const [title, artist, who] of items) {
+  items.forEach((s, i) => {
+    const [title, artist, who] = s;
     const query = encodeURIComponent(`${artist} ${title}`);
     const li = document.createElement("li");
+    li.dataset.i = i;
     li.innerHTML = `
-      <div>
-        <div><span class="title"></span>${who.length > 1 ? `<span class="hot">${who.length}명 픽</span>` : ""}</div>
+      <button class="play" aria-label="재생">▶</button>
+      <div class="meta">
+        <div><span class="title"></span>${who.length > 1 ? `<span class="hot">${who.length}명 픽</span>` : ""}<span class="err"></span></div>
         <div class="artist"></div>
         <div class="who">${who.map(n => `<span>${n}</span>`).join("")}</div>
       </div>
       <div class="links">
-        <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${query}">유튜브</a>
+        <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${idOf(s)}">유튜브</a>
         <a target="_blank" rel="noopener" href="https://www.melon.com/search/total/index.htm?q=${query}">멜론</a>
       </div>`;
     li.querySelector(".title").textContent = title;
     li.querySelector(".artist").textContent = artist;
+    li.querySelector(".play").addEventListener("click", () => play(i));
+    li.querySelector(".meta").addEventListener("click", () => play(i));
     list.appendChild(li);
-  }
+  });
+  cur = -1;
+  mark();
 }
+
+function mark() {
+  list.querySelectorAll("li").forEach(li => li.classList.toggle("on", +li.dataset.i === cur));
+}
+
+function play(i) {
+  if (!view.length) return;
+  cur = (i + view.length) % view.length;
+  const s = view[cur];
+  nowTitle.textContent = s[0];
+  nowSub.textContent = `${s[1]} · ${s[2].join(", ")} 픽 · ${cur + 1}/${view.length}`;
+  document.getElementById("player-wrap").hidden = false;
+  mark();
+  list.children[cur]?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  if (ready) player.loadVideoById(idOf(s)); else pending = idOf(s);
+}
+
+window.onYouTubeIframeAPIReady = () => {
+  player = new YT.Player("yt", {
+    width: "100%", height: "100%",
+    playerVars: { playsinline: 1, rel: 0 },
+    events: {
+      onReady: () => { ready = true; if (pending) player.loadVideoById(pending); },
+      onStateChange: e => {
+        playing = e.data === YT.PlayerState.PLAYING;
+        toggleBtn.textContent = playing ? "❚❚" : "▶";
+        if (e.data === YT.PlayerState.ENDED) play(cur + 1);
+      },
+      onError: () => {
+        // 영상 주인이 다른 사이트 재생을 막아둔 경우 등 → 다음 곡으로
+        const li = list.children[cur];
+        if (li) li.querySelector(".err").textContent = "여기선 재생 불가 · 유튜브 버튼으로 듣기";
+        setTimeout(() => play(cur + 1), 1200);
+      },
+    },
+  });
+};
+
+document.getElementById("play-all").addEventListener("click", () => play(0));
+document.getElementById("shuffle-all").addEventListener("click", () => { shuffle(); play(0); });
+document.getElementById("prev").addEventListener("click", () => play(cur - 1));
+document.getElementById("next").addEventListener("click", () => play(cur + 1));
+toggleBtn.addEventListener("click", () => {
+  if (cur < 0) return play(0);
+  if (!ready) return;
+  playing ? player.pauseVideo() : player.playVideo();
+});
 
 function filtered() {
   const t = q.value.trim().toLowerCase();
   return t ? songs.filter(s => [s[0], s[1], ...s[2]].join(" ").toLowerCase().includes(t)) : songs;
 }
-
-q.addEventListener("input", () => render(filtered()));
-document.getElementById("shuffle").addEventListener("click", () => {
+function shuffle() {
   const a = [...filtered()];
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   render(a);
-});
+}
+
+q.addEventListener("input", () => render(filtered()));
+document.getElementById("shuffle").addEventListener("click", shuffle);
 document.getElementById("copy").addEventListener("click", async (e) => {
-  const text = filtered().map((s, i) => `${i + 1}. ${s[1]} - ${s[0]}`).join("\n");
+  const text = view.map((s, i) => `${i + 1}. ${s[1]} - ${s[0]}`).join("\n");
   await navigator.clipboard.writeText(text);
   e.target.textContent = "복사됨!";
   setTimeout(() => (e.target.textContent = "목록 복사"), 1500);
@@ -155,5 +314,6 @@ document.getElementById("copy").addEventListener("click", async (e) => {
 
 render(songs);
 </script>
+<script src="https://www.youtube.com/iframe_api"></script>
 </body>
 </html>
