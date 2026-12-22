@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1학년 3반 2026 플레이리스트</title>
+<style>
+  :root { --bg:#f6f4ef; --card:#fff; --ink:#1f1d1a; --sub:#6b665e; --line:#e4dfd6; --accent:#d2453b; --chip:#f1ede5; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#17161a; --card:#212026; --ink:#f0ede7; --sub:#a39e95; --line:#34323a; --accent:#ff6b5f; --chip:#2b2a31; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; line-height:1.5; }
+  main { max-width:760px; margin:0 auto; padding:48px 20px 64px; }
+  header p.kicker { margin:0; color:var(--accent); font-weight:700; letter-spacing:.08em; font-size:13px; }
+  h1 { margin:6px 0 8px; font-size:32px; line-height:1.2; }
+  header p.lede { margin:0 0 28px; color:var(--sub); }
+  .tools { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+  .tools input { flex:1; min-width:200px; padding:10px 14px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); font-size:15px; }
+  .tools button { padding:10px 14px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); font-size:14px; cursor:pointer; }
+  .tools button:hover { border-color:var(--accent); }
+  ol { list-style:none; margin:0; padding:0; counter-reset:n; }
+  li { display:grid; grid-template-columns:36px 1fr auto; gap:12px; align-items:center; padding:14px 16px; background:var(--card); border:1px solid var(--line); border-radius:12px; margin-bottom:8px; }
+  li::before { counter-increment:n; content:counter(n); color:var(--sub); font-variant-numeric:tabular-nums; text-align:right; font-size:14px; }
+  .title { font-weight:700; }
+  .artist { color:var(--sub); font-size:14px; }
+  .who { margin-top:4px; display:flex; gap:4px; flex-wrap:wrap; }
+  .who span { font-size:12px; background:var(--chip); color:var(--sub); padding:1px 8px; border-radius:99px; }
+  .hot { color:var(--accent); font-size:12px; font-weight:700; margin-left:6px; }
+  .links { display:flex; gap:6px; }
+  .links a { font-size:13px; text-decoration:none; color:var(--ink); border:1px solid var(--line); padding:6px 10px; border-radius:8px; white-space:nowrap; }
+  .links a:hover { border-color:var(--accent); color:var(--accent); }
+  footer { margin-top:28px; color:var(--sub); font-size:13px; }
+  @media (max-width:520px) { li { grid-template-columns:28px 1fr; } .links { grid-column:2; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker">2026 추억담기</p>
+    <h1>1학년 3반이 좋아하는 플레이리스트</h1>
+    <p class="lede">우리 반 친구들이 고른 노래 <b id="count"></b>곡. 여러 명이 고른 곡이 위에 있어요.</p>
+  </header>
+
+  <div class="tools">
+    <input id="q" type="search" placeholder="곡, 가수, 이름으로 찾기">
+    <button id="shuffle">섞기</button>
+    <button id="copy">목록 복사</button>
+  </div>
+
+  <ol id="list"></ol>
+
+  <footer>링크를 누르면 유튜브·멜론 검색 결과가 열려요. 곡명은 학급 게시판에 적힌 대로 옮겼어요.</footer>
+</main>
+
+<script>
+const songs = [
+  ["첫눈", "엑소", ["강윤하","김라윤","노시영","장은비","차서윤"]],
+  ["한 페이지가 될 수 있게", "데이식스", ["강윤하","김건율","도승우"]],
+  ["소문의 낙원", "악뮤", ["이지은","차서윤"]],
+  ["꿈꾸던 어른이 되었나요?", "머무르", ["백선우","차서윤"]],
+  ["멸종위기사랑", "이찬혁", ["강윤하"]],
+  ["응급실", "izi", ["강윤하"]],
+  ["KOKO NI ARU", "디핵", ["김라윤"]],
+  ["벤쿠버", "빅나티", ["김라윤"]],
+  ["연애의 발명", "빅나티", ["김라윤"]],
+  ["Aqua Man", "빈지노", ["김라윤"]],
+  ["Drowning", "우즈", ["김성아"]],
+  ["Good Goodbye", "화사", ["김성아"]],
+  ["Way Back Home", "숀", ["김태환"]],
+  ["강남스타일", "싸이", ["김태환"]],
+  ["나비소녀", "엑소", ["노시영"]],
+  ["Pretty Savage", "블랙핑크", ["노시영"]],
+  ["Earthquake", "지수", ["노시영"]],
+  ["Welcome to the Show", "데이식스", ["도승우"]],
+  ["아이코닉 하트", "하츠투하츠", ["박시율"]],
+  ["체포하겠어", "아일릿", ["박시율"]],
+  ["Pop Off Pop Off", "키키", ["박시율"]],
+  ["Neon", "A20 lite", ["박시율"]],
+  ["Lemonade", "에스파", ["박시율"]],
+  ["How Sweet", "뉴진스", ["손주원"]],
+  ["Bubble Gum", "뉴진스", ["손주원"]],
+  ["Supernatural", "뉴진스", ["손주원"]],
+  ["Cookie", "뉴진스", ["손주원"]],
+  ["OMG", "뉴진스", ["손주원"]],
+  ["Hype Boy", "뉴진스", ["손주원"]],
+  ["Attention", "뉴진스", ["손주원"]],
+  ["Ditto", "뉴진스", ["손주원"]],
+  ["Super Shy", "뉴진스", ["손주원"]],
+  ["ETA", "뉴진스", ["손주원"]],
+  ["할 때만", "dress", ["안지현"]],
+  ["노스탈지아", "빅나티", ["안지현"]],
+  ["Congratulations", "데이식스", ["안지현"]],
+  ["AEAO", "페노메코", ["윤아영"]],
+  ["버터플라이", "하츠투하츠", ["윤아영"]],
+  ["보름달", "선미", ["윤아영"]],
+  ["설핀보이", "레드벨벳", ["윤아영"]],
+  ["Hymn for the Weekend", "Coldplay", ["이성제"]],
+  ["Six Days", "DJ Shadow", ["이지환"]],
+  ["거리에서", "릴러말즈", ["장은비"]],
+  ["Drip", "에이티즈", ["장은비"]],
+  ["Stay", "저스틴 비버", ["장은비"]],
+  ["가을 아침", "아이유", ["정지아"]],
+  ["드라마", "아이유", ["정지아"]],
+  ["후라이의 꿈", "악뮤", ["정지아"]],
+  ["Love Lee", "악뮤", ["정지아"]],
+  ["Fall in Love Alone", "Stacey Ryan", ["정지아"]],
+  ["Ling Ling", "검정치마", ["정하윤"]],
+  ["예뻤어", "데이식스", ["최승혁"]],
+  ["고백", "델리스파이스", ["유현준"]],
+];
+
+const list = document.getElementById("list");
+const q = document.getElementById("q");
+document.getElementById("count").textContent = songs.length;
+
+function render(items) {
+  list.innerHTML = "";
+  for (const [title, artist, who] of items) {
+    const query = encodeURIComponent(`${artist} ${title}`);
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <div>
+        <div><span class="title"></span>${who.length > 1 ? `<span class="hot">${who.length}명 픽</span>` : ""}</div>
+        <div class="artist"></div>
+        <div class="who">${who.map(n => `<span>${n}</span>`).join("")}</div>
+      </div>
+      <div class="links">
+        <a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${query}">유튜브</a>
+        <a target="_blank" rel="noopener" href="https://www.melon.com/search/total/index.htm?q=${query}">멜론</a>
+      </div>`;
+    li.querySelector(".title").textContent = title;
+    li.querySelector(".artist").textContent = artist;
+    list.appendChild(li);
+  }
+}
+
+function filtered() {
+  const t = q.value.trim().toLowerCase();
+  return t ? songs.filter(s => [s[0], s[1], ...s[2]].join(" ").toLowerCase().includes(t)) : songs;
+}
+
+q.addEventListener("input", () => render(filtered()));
+document.getElementById("shuffle").addEventListener("click", () => {
+  const a = [...filtered()];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  render(a);
+});
+document.getElementById("copy").addEventListener("click", async (e) => {
+  const text = filtered().map((s, i) => `${i + 1}. ${s[1]} - ${s[0]}`).join("\n");
+  await navigator.clipboard.writeText(text);
+  e.target.textContent = "복사됨!";
+  setTimeout(() => (e.target.textContent = "목록 복사"), 1500);
+});
+
+render(songs);
+</script>
+</body>
+</html>
