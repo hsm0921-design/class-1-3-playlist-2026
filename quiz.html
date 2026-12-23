@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1초 듣고 맞추기 - 1학년 3반</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f1d1a;--sub:#6b665e;--line:#ddd7cc;--accent:#c93a30;--ok:#1d7a4c;--okbg:#e2f3e9;--nobg:#fbe5e2}
+@media (prefers-color-scheme:dark){:root{--bg:#17161a;--card:#212026;--ink:#f0ede7;--sub:#aaa59c;--line:#3a3841;--accent:#e0544a;--ok:#5fd39a;--okbg:#1c3a2b;--nobg:#452522}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.5;word-break:keep-all}
+main{max-width:820px;margin:0 auto;padding:28px 16px 48px}
+h1{font-size:clamp(32px,7vw,52px);line-height:1.15;margin:0 0 8px}
+.lede,.note{color:var(--sub)}
+.note{font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{cursor:default}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+fieldset{border:0;padding:0;margin:0 0 20px}
+legend{font-weight:700;margin-bottom:8px;padding:0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row label{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 16px;cursor:pointer}
+.row label:has(:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}
+.row input{accent-color:var(--accent);margin:0 6px 0 0}
+#go{font-size:20px;padding:14px 32px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.top button{padding:6px 12px;font-size:14px;font-weight:400}
+.prog{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-bottom:16px}
+.prog i{display:block;height:100%;width:0;background:var(--accent)}
+.stage{position:relative;aspect-ratio:16/9;max-height:52vh;width:100%;border-radius:16px;overflow:hidden;background:#000}
+.stage iframe{width:100%;height:100%;border:0;display:block}
+.cover{position:absolute;inset:0;background:#24222a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:12px}
+#play{width:min(34vw,150px);height:min(34vw,150px);border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:clamp(24px,6vw,36px);font-weight:800;padding:0}
+#play.on{box-shadow:0 0 0 12px rgba(255,255,255,.22)}
+#msg{min-height:1.5em}
+.tools{margin:12px 0 16px;justify-content:center}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{text-align:left;padding:14px 16px;min-height:72px}
+.opts b{display:block;font-size:18px}.opts span{color:var(--sub);font-size:14px}
+.opts .right{background:var(--okbg);border-color:var(--ok)}
+.opts .wrong{background:var(--nobg);border-color:var(--accent)}
+.center{text-align:center}
+.answer{text-align:center;margin:16px 0}
+.answer h2{font-size:clamp(26px,6vw,40px);line-height:1.2;margin:4px 0}
+.answer p{margin:4px 0}
+.big{font-size:clamp(48px,12vw,84px);font-weight:800;line-height:1.1;margin:0}
+.miss{list-style:none;padding:0}.miss li{padding:10px 0;border-bottom:1px solid var(--line)}
+.miss a{color:var(--accent)}
+@media(max-width:480px){.opts{grid-template-columns:1fr}.opts button{min-height:0;padding:10px 14px}}
+</style>
+</head>
+<body>
+<main>
+<section id="home">
+  <h1>1초 듣고 맞추기</h1>
+  <p class="lede">1학년 3반이 고른 노래 <b id="total"></b>곡, 딱 1초만 들려줄게요.</p>
+  <p id="fileWarn" class="answer" hidden>이 파일을 더블클릭해서 열면 유튜브가 재생을 막아요. 인터넷 주소(https://…)로 올려서 열어 주세요.</p>
+  <fieldset><legend>방식</legend><div class="row">
+    <label><input type="radio" name="mode" value="pick" checked>4개 중에 고르기</label>
+    <label><input type="radio" name="mode" value="host">다 같이 말로 맞추기</label></div></fieldset>
+  <fieldset><legend>들려줄 부분</legend><div class="row">
+    <label><input type="radio" name="part" value="mid" checked>노래 중간</label>
+    <label><input type="radio" name="part" value="intro">맨 처음 (전주)</label></div></fieldset>
+  <fieldset><legend>문제 수</legend><div class="row" id="counts"></div></fieldset>
+  <button id="go" class="primary">시작</button>
+  <p class="note">1초에 맞히면 3점, 2초까지 들으면 2점, 5초까지 들으면 1점. 소리를 켜 주세요.</p>
+</section>
+
+<section id="game" hidden>
+  <div class="top"><span id="no"></span><span id="score"></span><button id="quit">그만하기</button></div>
+  <div class="prog"><i id="bar"></i></div>
+  <div class="stage"><div id="yt"></div>
+    <div class="cover" id="cover"><button id="play">1초</button><div id="msg" role="status"></div></div>
+  </div>
+  <div id="ask">
+    <div class="row tools"><button id="more"></button><button id="other">다른 부분 듣기</button><button id="reveal"></button></div>
+  </div>
+  <div class="answer" id="answer" hidden aria-live="polite">
+    <p id="verdict"></p><h2 id="aTitle"></h2><p id="aArtist"></p><p id="aWho" class="lede"></p>
+    <div class="row" style="justify-content:center;margin-top:12px">
+      <button id="hit">맞혔어요</button><button id="fail">못 맞혔어요</button><button id="next" class="primary">다음 문제</button></div>
+  </div>
+  <div class="opts" id="opts"></div>
+</section>
+
+<section id="end" hidden class="center">
+  <p class="lede">결과</p><p class="big" id="fScore"></p><p id="fText"></p>
+  <div class="row" style="justify-content:center"><button id="retry" class="primary">틀린 곡만 다시</button><button id="again">처음으로</button></div>
+  <ul class="miss" id="miss"></ul>
+</section>
+</main>
+<script>
+const songs = [
+  ["첫눈", "엑소", ["강윤하","김라윤","노시영","장은비","차서윤"]],
+  ["한 페이지가 될 수 있게", "데이식스", ["강윤하","김건율","도승우"]],
+  ["소문의 낙원", "악뮤", ["이지은","차서윤"]],
+  ["꿈꾸던 어른이 되었나요?", "머무르", ["백선우","차서윤"]],
+  ["멸종위기사랑", "이찬혁", ["강윤하"]],
+  ["응급실", "izi", ["강윤하"]],
+  ["KOKO NI ARU", "디핵", ["김라윤"]],
+  ["벤쿠버", "빅나티", ["김라윤"]],
+  ["연애의 발명", "빅나티", ["김라윤"]],
+  ["Aqua Man", "빈지노", ["김라윤"]],
+  ["Drowning", "우즈", ["김성아"]],
+  ["Good Goodbye", "화사", ["김성아"]],
+  ["Way Back Home", "숀", ["김태환"]],
+  ["강남스타일", "싸이", ["김태환"]],
+  ["나비소녀", "엑소", ["노시영"]],
+  ["Pretty Savage", "블랙핑크", ["노시영"]],
+  ["Earthquake", "지수", ["노시영"]],
+  ["Welcome to the Show", "데이식스", ["도승우"]],
+  ["ICONIC HEART", "하츠투하츠", ["박시율"]],
+  ["체포하겠어", "아일릿", ["박시율"]],
+  ["Pop Off Pop Off", "키키", ["박시율"]],
+  ["Neon", "A20 lite", ["박시율"]],
+  ["Lemonade", "에스파", ["박시율"]],
+  ["How Sweet", "뉴진스", ["손주원"]],
+  ["Bubble Gum", "뉴진스", ["손주원"]],
+  ["Supernatural", "뉴진스", ["손주원"]],
+  ["Cookie", "뉴진스", ["손주원"]],
+  ["OMG", "뉴진스", ["손주원"]],
+  ["Hype Boy", "뉴진스", ["손주원"]],
+  ["Attention", "뉴진스", ["손주원"]],
+  ["Ditto", "뉴진스", ["손주원"]],
+  ["Super Shy", "뉴진스", ["손주원"]],
+  ["ETA", "뉴진스", ["손주원"]],
+  ["할 때만", "dress", ["안지현"]],
+  ["노스탈지아", "빅나티", ["안지현"]],
+  ["Congratulations", "데이식스", ["안지현"]],
+  ["AEAO", "페노메코", ["윤아영"]],
+  ["Butterflies", "하츠투하츠", ["윤아영"]],
+  ["보름달", "선미", ["윤아영"]],
+  ["Surfin' Boy", "레드벨벳", ["윤아영"]],
+  ["Hymn for the Weekend", "Coldplay", ["이성제"]],
+  ["Six Days", "DJ Shadow", ["이지환"]],
+  ["거리에서", "릴러말즈", ["장은비"]],
+  ["Drip", "에이티즈", ["장은비"]],
+  ["Stay", "저스틴 비버", ["장은비"]],
+  ["가을 아침", "아이유", ["정지아"]],
+  ["드라마", "아이유", ["정지아"]],
+  ["후라이의 꿈", "악뮤", ["정지아"]],
+  ["Love Lee", "악뮤", ["정지아"]],
+  ["Fall in Love Alone", "Stacey Ryan", ["정지아"]],
+  ["Ling Ling", "검정치마", ["정하윤"]],
+  ["예뻤어", "데이식스", ["최승혁"]],
+  ["고백", "델리스파이스", ["유현준"]],
+];
+const ids = {
+  "엑소 - 첫눈": "mHe3amVvtVo",
+  "데이식스 - 한 페이지가 될 수 있게": "oYvgISKD5Y8",
+  "악뮤 - 소문의 낙원": "D54StAZFUrc",
+  "머무르 - 꿈꾸던 어른이 되었나요?": "GxChUrrY4bc",
+  "이찬혁 - 멸종위기사랑": "G5mbcsDvKo8",
+  "izi - 응급실": "xyjxIhpm8Qo",
+  "디핵 - KOKO NI ARU": "eyWa5LHxbfA",
+  "빅나티 - 벤쿠버": "jy8eGRwI9h8",
+  "빅나티 - 연애의 발명": "ioiYEu4Murg",
+  "빈지노 - Aqua Man": "Y0V_Pjfs9ew",
+  "우즈 - Drowning": "XD__iZhK4MM",
+  "화사 - Good Goodbye": "Qe8fa4b5xNU",
+  "숀 - Way Back Home": "amOSaNX7KJg",
+  "싸이 - 강남스타일": "9bZkp7q19f0",
+  "엑소 - 나비소녀": "9nkIxVcBHCQ",
+  "블랙핑크 - Pretty Savage": "VLpUsmBafMQ",
+  "지수 - Earthquake": "9v2DCHAcnFA",
+  "데이식스 - Welcome to the Show": "JqBU5BvBle8",
+  "하츠투하츠 - ICONIC HEART": "chl0R8C4NJ8",
+  "아일릿 - 체포하겠어": "wMGpj3HZjHE",
+  "키키 - Pop Off Pop Off": "bpYdX73przc",
+  "A20 lite - Neon": "RVbLS3V8zM0",
+  "에스파 - Lemonade": "4l1vwPlgoNo",
+  "뉴진스 - How Sweet": "LwG1g5kFIWM",
+  "뉴진스 - Bubble Gum": "ft70sAYrFyY",
+  "뉴진스 - Supernatural": "M5aEiDSx7kI",
+  "뉴진스 - Cookie": "VOmIplFAGeg",
+  "뉴진스 - OMG": "hc32lb0po9U",
+  "뉴진스 - Hype Boy": "iXM99GTJWsk",
+  "뉴진스 - Attention": "ma8FcJxhZnw",
+  "뉴진스 - Ditto": "haCpjUXIhrI",
+  "뉴진스 - Super Shy": "J9DlrnNlgfE",
+  "뉴진스 - ETA": "DfX4F5a6JE8",
+  "dress - 할 때만": "PjR8eWGUTls",
+  "빅나티 - 노스탈지아": "lCev6efEaY8",
+  "데이식스 - Congratulations": "lFhnhZ27j2I",
+  "페노메코 - AEAO": "jmikeoCdZmg",
+  "하츠투하츠 - Butterflies": "8BSMXu23FKM",
+  "선미 - 보름달": "BPWYN1Rml7s",
+  "레드벨벳 - Surfin' Boy": "NZP153MUpHY",
+  "Coldplay - Hymn for the Weekend": "YykjpeuMNEk",
+  "DJ Shadow - Six Days": "MgY01n03QLU",
+  "릴러말즈 - 거리에서": "XEfle_XvYiw",
+  "에이티즈 - Drip": "FjSH2YrZrWw",
+  "저스틴 비버 - Stay": "Ec7TN_11az8",
+  "아이유 - 가을 아침": "V2Mzp7ewg9M",
+  "아이유 - 드라마": "vORDkdgLzEs",
+  "악뮤 - 후라이의 꿈": "3kGAlp_PNUg",
+  "악뮤 - Love Lee": "EIz09kLzN9k",
+  "Stacey Ryan - Fall in Love Alone": "Aw1eOFJiDtE",
+  "검정치마 - Ling Ling": "wF4m652p_G4",
+  "데이식스 - 예뻤어": "Ejc__vhP2U8",
+  "델리스파이스 - 고백": "F0aPN-ZiZlA",
+};
+
+// 노래 중간 지점은 곡 길이의 35%. lens는 songs와 같은 순서의 영상 길이(초).
+const lens = [208,206,218,204,220,226,197,217,180,227,275,225,216,252,214,225,189,217,233,185,173,244,187,243,221,191,239,212,190,178,187,215,152,153,195,229,371,177,203,173,261,240,209,180,139,219,128,207,205,222,230,284,325];
+// 메들리 영상이라 앞부분을 써야 하는 곡만 따로 지정.
+const startAt = { "페노메코 - AEAO": 50 };
+const all = songs.map(([title, artist, who], i) => ({ len: lens[i], title, artist, who, key: `${artist} - ${title}`, id: ids[`${artist} - ${title}`] }));
+const $ = id => document.getElementById(id);
+const STEPS = [1, 2, 5], POINTS = [3, 2, 1];
+let deck = [], at = 0, score = 0, hits = 0, missed = [], step = 0, done = false, mode = "pick", part = "mid", token = 0;
+let player, ready = false, offset = null, timer = 0, loaded = null;
+
+const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const show = id => ["home", "game", "end"].forEach(s => $(s).hidden = s !== id);
+const radio = n => document.querySelector(`input[name=${n}]:checked`).value;
+
+$("total").textContent = all.length;
+$("counts").innerHTML = [all.length, 20, 10].map((n, i) => `<label><input type="radio" name="count" value="${n}" ${i ? "" : "checked"}>${i ? n + "문제" : `전체 ${n}곡`}</label>`).join("");
+$("fileWarn").hidden = location.protocol !== "file:";
+
+window.onYouTubeIframeAPIReady = () => {
+  player = new YT.Player("yt", {
+    width: "100%", height: "100%",
+    playerVars: { playsinline: 1, rel: 0, controls: 1 },
+    events: {
+      onReady: () => { ready = true; if (!$("game").hidden) $("msg").textContent = "버튼을 누르면 들려줘요"; },
+      onError: () => { stop(); loaded = null; $("msg").textContent = "이 영상은 지금 재생이 안 돼요. 정답을 보고 넘어가 주세요."; },
+    },
+  });
+};
+
+function stop() { clearInterval(timer); token++; $("play").classList.remove("on"); if (ready) player.pauseVideo(); }
+
+// 실제로 재생된 시간을 재서 정확히 n초 뒤에 멈춘다 (버퍼링 시간은 세지 않음)
+function snippet() {
+  if (done) return;
+  if (!ready) { $("msg").textContent = "플레이어를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요."; return; }
+  stop();
+  const s = deck[at], my = token, len = STEPS[step];
+  const fresh = loaded !== s.id;
+  $("msg").textContent = "불러오는 중…";
+  player.unMute(); player.setVolume(100);
+  if (fresh) { player.loadVideoById(s.id, offset); loaded = s.id; }
+  else { player.seekTo(offset, true); player.playVideo(); }
+  let from = null, wait = 0;
+  timer = setInterval(() => {
+    if (my !== token) return;
+    if (player.getVideoData()?.video_id !== s.id) return;
+    const t = player.getCurrentTime();
+    if (player.getPlayerState() !== 1 || t < offset - .5 || t > offset + len + 3) {
+      if (++wait > 600) { stop(); $("msg").textContent = "재생이 늦어지고 있어요. 다시 눌러 주세요."; }
+      return;
+    }
+    if (from === null) { if (t <= offset) return; from = t; $("play").classList.add("on"); $("msg").textContent = "♪"; }
+    if (t - from >= len - .04) { stop(); $("msg").textContent = "무슨 노래일까요?"; }
+  }, 20);
+}
+
+function begin(list) {
+  deck = mix(list); at = score = hits = 0; missed = [];
+  show("game"); question();
+}
+
+function question() {
+  stop(); done = false; step = 0; const s = deck[at];
+  offset = part === "intro" ? 0 : startAt[s.key] ?? Math.round(s.len * .35);
+  $("no").textContent = `${at + 1} / ${deck.length}`; $("score").textContent = `${score}점`;
+  $("bar").style.width = `${at / deck.length * 100}%`;
+  $("cover").hidden = false; $("ask").hidden = false; $("answer").hidden = true;
+  $("msg").textContent = ready ? "버튼을 누르면 들려줘요" : "플레이어를 불러오는 중…";
+  $("reveal").textContent = mode === "host" ? "정답 보기" : "모르겠어요";
+  label(); $("opts").innerHTML = "";
+  if (mode === "pick") mix([s, ...mix(all.filter(x => x !== s)).slice(0, 3)]).forEach(o => {
+    const b = document.createElement("button"), t = document.createElement("b"), a = document.createElement("span");
+    t.textContent = o.title; a.textContent = o.artist; b.append(t, a); b.dataset.key = o.key;
+    b.onclick = () => answer(o === s, b); $("opts").append(b);
+  });
+}
+
+function label() {
+  $("play").textContent = `${STEPS[step]}초`;
+  $("more").hidden = step === STEPS.length - 1;
+  if (step < STEPS.length - 1) $("more").textContent = `${STEPS[step + 1]}초 듣기 (${POINTS[step + 1]}점)`;
+}
+
+function record(ok) {
+  if (ok) { score += POINTS[step]; hits++; } else missed.push(deck[at]);
+  $("score").textContent = `${score}점`;
+  $("verdict").textContent = ok ? `정답! +${POINTS[step]}점` : "아쉬워요. 정답은";
+  $("hit").hidden = $("fail").hidden = true; $("next").hidden = false;
+  $("next").textContent = at + 1 < deck.length ? "다음 문제" : "결과 보기";
+  $("next").focus({ preventScroll: true });
+}
+
+function answer(ok, btn) {
+  if (done) return; 
+  const s = deck[at]; stop(); done = true;
+  $("cover").hidden = true; $("ask").hidden = true; $("answer").hidden = false;
+  $("aTitle").textContent = s.title; $("aArtist").textContent = s.artist; $("aWho").textContent = `${s.who.join(", ")} 추천`;
+  $("opts").querySelectorAll("button").forEach(b => { b.disabled = true; if (b.dataset.key === s.key) b.classList.add("right"); });
+  if (btn && !ok) btn.classList.add("wrong");
+  if (ready) { // 정답 공개 후에는 노래를 이어서 들려준다
+    if (loaded === s.id) { player.seekTo(offset, true); player.playVideo(); }
+    else { player.loadVideoById(s.id, offset); loaded = s.id; }
+  }
+  if (ok === null) { $("verdict").textContent = "정답은"; $("hit").hidden = $("fail").hidden = false; $("next").hidden = true; }
+  else record(ok);
+}
+
+function next() { if (++at < deck.length) question(); else finish(); }
+function finish() {
+  stop(); show("end");
+  const n = hits + missed.length;
+  $("fScore").textContent = `${score}점`;
+  $("fText").textContent = n ? `${n}문제 중 ${hits}곡을 맞혔어요.${missed.length ? " 아래는 놓친 곡이에요." : " 전부 맞혔어요!"}` : "아직 푼 문제가 없어요.";
+  $("retry").hidden = !missed.length; $("miss").innerHTML = "";
+  missed.forEach(s => { const li = document.createElement("li"), a = document.createElement("a");
+    a.href = `https://www.youtube.com/watch?v=${s.id}`; a.target = "_blank"; a.rel = "noopener"; a.textContent = `${s.artist} - ${s.title}`; li.append(a); $("miss").append(li); });
+}
+
+$("go").onclick = () => { mode = radio("mode"); part = radio("part"); begin(mix(all).slice(0, +radio("count"))); };
+$("play").onclick = snippet;
+$("more").onclick = () => { step++; label(); snippet(); };
+$("other").onclick = () => { offset = Math.round(deck[at].len * (.15 + Math.random() * .6)); snippet(); };
+$("reveal").onclick = () => answer(mode === "host" ? null : false);
+$("hit").onclick = () => record(true); $("fail").onclick = () => record(false);
+$("next").onclick = next; $("quit").onclick = finish;
+$("retry").onclick = () => begin(missed); $("again").onclick = () => show("home");
+document.addEventListener("keydown", e => {
+  if ($("game").hidden || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.code === "Space" && !done) { e.preventDefault(); snippet(); }
+  else if (!done && mode === "pick" && /^[1-4]$/.test(e.key)) $("opts").children[e.key - 1].click();
+});
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
