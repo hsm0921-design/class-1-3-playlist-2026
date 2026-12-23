@@ -75,6 +75,7 @@ legend{font-weight:700;margin-bottom:8px;padding:0}
   <div class="stage"><div id="yt"></div>
     <div class="cover" id="cover"><button id="play">1초</button><div id="msg" role="status"></div></div>
   </div>
+  <p id="ad" class="center" role="status" hidden>유튜브 광고가 나오고 있어요. <b>건너뛰기</b>를 누르거나 끝날 때까지 기다리면 바로 노래가 나와요.</p>
   <div id="ask">
     <div class="row tools"><button id="more"></button><button id="other">다른 부분 듣기</button><button id="reveal"></button></div>
   </div>
@@ -233,7 +234,9 @@ window.onYouTubeIframeAPIReady = () => {
   });
 };
 
-function stop() { clearInterval(timer); token++; $("play").classList.remove("on"); if (ready) player.pauseVideo(); }
+// 광고 중에는 가림막을 걷어 건너뛸 수 있게 하고, 노래가 시작되면 다시 가린다
+function adMode(on) { $("ad").hidden = !on; $("cover").hidden = on || done; }
+function stop() { adMode(false); clearInterval(timer); token++; $("play").classList.remove("on"); if (ready) player.pauseVideo(); }
 
 // 실제로 재생된 시간을 재서 정확히 n초 뒤에 멈춘다 (버퍼링 시간은 세지 않음)
 function snippet() {
@@ -246,15 +249,21 @@ function snippet() {
   player.unMute(); player.setVolume(100);
   if (fresh) { player.loadVideoById(s.id, offset); loaded = s.id; }
   else { player.seekTo(offset, true); player.playVideo(); }
-  let from = null, wait = 0;
+  let from = null, wait = 0, off = 0, moved = 0, last = null;
   timer = setInterval(() => {
     if (my !== token) return;
     if (player.getVideoData()?.video_id !== s.id) return;
     const t = player.getCurrentTime();
-    if (player.getPlayerState() !== 1 || t < offset - .5 || t > offset + len + 3) {
-      if (++wait > 600) { stop(); $("msg").textContent = "재생이 늦어지고 있어요. 다시 눌러 주세요."; }
+    const st = player.getPlayerState();
+    if (st !== 1 || t < offset - .5 || t > offset + len + 3) {
+      // 광고는 '재생 중' 상태가 아닌데도 시간이 흐른다
+      if (st !== 1 && last !== null && t > last && ++moved > 2) adMode(true);
+      last = t;
+      if (st === 1 && ++off > 50) { off = 0; player.seekTo(offset, true); }
+      if ($("ad").hidden && ++wait > 600) { stop(); $("msg").textContent = "재생이 늦어지고 있어요. 다시 눌러 주세요."; }
       return;
     }
+    if (!$("ad").hidden) adMode(false);
     if (from === null) { if (t <= offset) return; from = t; $("play").classList.add("on"); $("msg").textContent = "♪"; }
     if (t - from >= len - .04) { stop(); $("msg").textContent = "무슨 노래일까요?"; }
   }, 20);
