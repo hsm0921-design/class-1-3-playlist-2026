@@ -30,9 +30,9 @@ legend{font-weight:700;margin-bottom:8px;padding:0}
 .top button{padding:6px 12px;font-size:14px;font-weight:400}
 .prog{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-bottom:16px}
 .prog i{display:block;height:100%;width:0;background:var(--accent)}
-.stage{position:relative;aspect-ratio:16/9;max-height:52vh;width:100%;border-radius:16px;overflow:hidden;background:#000}
-.stage iframe{width:100%;height:100%;border:0;display:block}
-.cover{position:absolute;inset:0;background:#24222a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:12px}
+.stage{background:#24222a;color:#fff;border-radius:16px;padding:28px 12px 16px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+#art{border-radius:12px;max-width:50vw;height:auto;background:var(--line)}
+.answer a{color:var(--accent)}
 #play{width:min(34vw,150px);height:min(34vw,150px);border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:clamp(24px,6vw,36px);font-weight:800;padding:0}
 #play.on{box-shadow:0 0 0 12px rgba(255,255,255,.22)}
 #msg{min-height:1.5em}
@@ -57,30 +57,23 @@ legend{font-weight:700;margin-bottom:8px;padding:0}
 <section id="home">
   <h1>1초 듣고 맞추기</h1>
   <p class="lede">1학년 3반이 고른 노래 <b id="total"></b>곡, 딱 1초만 들려줄게요.</p>
-  <p id="fileWarn" class="answer" hidden>이 파일을 더블클릭해서 열면 유튜브가 재생을 막아요. 인터넷 주소(https://…)로 올려서 열어 주세요.</p>
   <fieldset><legend>방식</legend><div class="row">
     <label><input type="radio" name="mode" value="pick" checked>4개 중에 고르기</label>
     <label><input type="radio" name="mode" value="host">다 같이 말로 맞추기</label></div></fieldset>
-  <fieldset><legend>들려줄 부분</legend><div class="row">
-    <label><input type="radio" name="part" value="mid" checked>노래 중간</label>
-    <label><input type="radio" name="part" value="intro">맨 처음 (전주)</label></div></fieldset>
   <fieldset><legend>문제 수</legend><div class="row" id="counts"></div></fieldset>
   <button id="go" class="primary">시작</button>
-  <p class="note">1초에 맞히면 3점, 2초까지 들으면 2점, 5초까지 들으면 1점. 소리를 켜 주세요.</p>
+  <p class="note">1초에 맞히면 3점, 2초까지 들으면 2점, 5초까지 들으면 1점. 소리를 켜 주세요. 음악은 Apple Music·Deezer 공식 미리듣기예요.</p>
 </section>
 
 <section id="game" hidden>
   <div class="top"><span id="no"></span><span id="score"></span><button id="quit">그만하기</button></div>
   <div class="prog"><i id="bar"></i></div>
-  <div class="stage"><div id="yt"></div>
-    <div class="cover" id="cover"><button id="play">1초</button><div id="msg" role="status"></div></div>
-  </div>
-  <p id="ad" class="center" role="status" hidden>유튜브 광고가 나오고 있어요. <b>건너뛰기</b>를 누르거나 끝날 때까지 기다리면 바로 노래가 나와요.</p>
+  <div class="stage" id="stage"><button id="play">1초</button><div id="msg" role="status"></div></div>
   <div id="ask">
     <div class="row tools"><button id="more"></button><button id="other">다른 부분 듣기</button><button id="reveal"></button></div>
   </div>
   <div class="answer" id="answer" hidden aria-live="polite">
-    <p id="verdict"></p><h2 id="aTitle"></h2><p id="aArtist"></p><p id="aWho" class="lede"></p>
+    <img id="art" alt="" width="220" height="220"><p id="verdict"></p><h2 id="aTitle"></h2><p id="aArtist"></p><p id="aWho" class="lede"></p><p id="aLink"></p>
     <div class="row" style="justify-content:center;margin-top:12px">
       <button id="hit">맞혔어요</button><button id="fail">못 맞혔어요</button><button id="next" class="primary">다음 문제</button></div>
   </div>
@@ -131,7 +124,7 @@ const songs = [
   ["할 때만", "dress", ["안지현"]],
   ["노스탈지아", "빅나티", ["안지현"]],
   ["Congratulations", "데이식스", ["안지현"]],
-  ["AEAO", "페노메코", ["윤아영"]],
+  ["AEAO", "다이나믹 듀오", ["윤아영"]],
   ["Butterflies", "하츠투하츠", ["윤아영"]],
   ["보름달", "선미", ["윤아영"]],
   ["Surfin' Boy", "레드벨벳", ["윤아영"]],
@@ -149,71 +142,71 @@ const songs = [
   ["예뻤어", "데이식스", ["최승혁"]],
   ["고백", "델리스파이스", ["유현준"]],
 ];
-const ids = {
-  "엑소 - 첫눈": "mHe3amVvtVo",
-  "데이식스 - 한 페이지가 될 수 있게": "oYvgISKD5Y8",
-  "악뮤 - 소문의 낙원": "D54StAZFUrc",
-  "머무르 - 꿈꾸던 어른이 되었나요?": "GxChUrrY4bc",
-  "이찬혁 - 멸종위기사랑": "G5mbcsDvKo8",
-  "izi - 응급실": "xyjxIhpm8Qo",
-  "디핵 - KOKO NI ARU": "eyWa5LHxbfA",
-  "빅나티 - 벤쿠버": "jy8eGRwI9h8",
-  "빅나티 - 연애의 발명": "ioiYEu4Murg",
-  "빈지노 - Aqua Man": "Y0V_Pjfs9ew",
-  "우즈 - Drowning": "XD__iZhK4MM",
-  "화사 - Good Goodbye": "Qe8fa4b5xNU",
-  "숀 - Way Back Home": "amOSaNX7KJg",
-  "싸이 - 강남스타일": "9bZkp7q19f0",
-  "엑소 - 나비소녀": "9nkIxVcBHCQ",
-  "블랙핑크 - Pretty Savage": "VLpUsmBafMQ",
-  "지수 - Earthquake": "9v2DCHAcnFA",
-  "데이식스 - Welcome to the Show": "JqBU5BvBle8",
-  "하츠투하츠 - ICONIC HEART": "chl0R8C4NJ8",
-  "아일릿 - 체포하겠어": "wMGpj3HZjHE",
-  "키키 - Pop Off Pop Off": "bpYdX73przc",
-  "A20 lite - Neon": "RVbLS3V8zM0",
-  "에스파 - Lemonade": "4l1vwPlgoNo",
-  "뉴진스 - How Sweet": "LwG1g5kFIWM",
-  "뉴진스 - Bubble Gum": "ft70sAYrFyY",
-  "뉴진스 - Supernatural": "M5aEiDSx7kI",
-  "뉴진스 - Cookie": "VOmIplFAGeg",
-  "뉴진스 - OMG": "hc32lb0po9U",
-  "뉴진스 - Hype Boy": "iXM99GTJWsk",
-  "뉴진스 - Attention": "ma8FcJxhZnw",
-  "뉴진스 - Ditto": "haCpjUXIhrI",
-  "뉴진스 - Super Shy": "J9DlrnNlgfE",
-  "뉴진스 - ETA": "DfX4F5a6JE8",
-  "dress - 할 때만": "PjR8eWGUTls",
-  "빅나티 - 노스탈지아": "lCev6efEaY8",
-  "데이식스 - Congratulations": "lFhnhZ27j2I",
-  "페노메코 - AEAO": "jmikeoCdZmg",
-  "하츠투하츠 - Butterflies": "8BSMXu23FKM",
-  "선미 - 보름달": "BPWYN1Rml7s",
-  "레드벨벳 - Surfin' Boy": "NZP153MUpHY",
-  "Coldplay - Hymn for the Weekend": "YykjpeuMNEk",
-  "DJ Shadow - Six Days": "MgY01n03QLU",
-  "릴러말즈 - 거리에서": "XEfle_XvYiw",
-  "에이티즈 - Drip": "FjSH2YrZrWw",
-  "저스틴 비버 - Stay": "Ec7TN_11az8",
-  "아이유 - 가을 아침": "V2Mzp7ewg9M",
-  "아이유 - 드라마": "vORDkdgLzEs",
-  "악뮤 - 후라이의 꿈": "3kGAlp_PNUg",
-  "악뮤 - Love Lee": "EIz09kLzN9k",
-  "Stacey Ryan - Fall in Love Alone": "Aw1eOFJiDtE",
-  "검정치마 - Ling Ling": "wF4m652p_G4",
-  "데이식스 - 예뻤어": "Ejc__vhP2U8",
-  "델리스파이스 - 고백": "F0aPN-ZiZlA",
-};
 
-// 노래 중간 지점은 곡 길이의 35%. lens는 songs와 같은 순서의 영상 길이(초).
-const lens = [208,206,218,204,220,226,197,217,180,227,275,225,216,252,214,225,189,217,233,185,173,244,187,243,221,191,239,212,190,178,187,215,152,153,195,229,371,177,203,173,261,240,209,180,139,219,128,207,205,222,230,284,325];
-// 메들리 영상이라 앞부분을 써야 하는 곡만 따로 지정.
-const startAt = { "페노메코 - AEAO": 50 };
-const all = songs.map(([title, artist, who], i) => ({ len: lens[i], title, artist, who, key: `${artist} - ${title}`, id: ids[`${artist} - ${title}`] }));
+// 공식 30초 미리듣기 (songs와 같은 순서): [음원, 앨범 그림, 애플뮤직 주소]
+const clips = [
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/8d/87/85/8d878519-8c46-d57a-1c30-963cc793f521/mzaf_8217416531806585831.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/ae/ae/5b/aeae5b60-57e1-a742-084c-06e4fcbc6707/asset.jpg/400x400bb.jpg", "https://music.apple.com/us/album/the-first-snow/854908527?i=854908536&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d3/0a/16/d30a1693-6cfc-004d-7415-3a8a9ed0ef1d/mzaf_2368053571738456111.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/7c/51/b4/7c51b4a5-a049-ed9c-126f-2eac310060d1/738676857337_Cover.jpg/400x400bb.jpg", "https://music.apple.com/us/album/time-of-our-life/1689325535?i=1689325541&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d2/62/19/d26219c9-2b17-7002-0ee7-caf804dbac64/mzaf_9289696188997959827.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/43/aa/35/43aa3529-1776-70fb-fe49-2bb59a7680f2/8800367489775_cover.jpg/400x400bb.jpg", "https://music.apple.com/us/album/paradise-of-rumors/1887773334?i=1887773335&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3f/98/25/3f982516-5f71-4f58-0a45-102cc66eb8d5/mzaf_4446296067007513752.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/04/26/86/04268661-4972-f0fa-5699-7ce96d9a4e6b/8800362305407.jpg/400x400bb.jpg", "https://music.apple.com/us/album/the-adult-i-dreamed-of/6781521706?i=6781521710&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2b/4e/03/2b4e03ec-1dc4-8590-a3ad-b8a1d74d94dd/mzaf_3347605071556703632.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/cd/70/83/cd708321-2be1-ffa8-67db-a40d473e9557/8809519880798_cover.jpg/400x400bb.jpg", "https://music.apple.com/us/album/endangered-love/1825027867?i=1825027874&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/90/2d/7e/902d7e0c-5670-d1d3-1893-bfbdd7d88086/mzaf_3145645097463331712.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/33/42/7f/33427ffa-813f-ee77-7451-060816a018d0/192994004345.jpg/400x400bb.jpg", "https://music.apple.com/us/album/%EC%9D%91%EA%B8%89%EC%8B%A4/1729707607?i=1729708070&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1a/e0/8d/1ae08d24-18ef-c6b2-bb5b-fd0125727422/mzaf_13973047654169207443.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/11/bc/20/11bc2073-f056-7b9a-4571-167f22af5fc4/D-Hack_D-diary.png/400x400bb.jpg", "https://music.apple.com/us/album/koko-ni-aru/1560562212?i=1560562214&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/54/a8/8a/54a88a4c-b7e2-6c4f-6823-276e7b63bfdf/mzaf_3093440957830955173.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/25/12/60/25126097-f534-0393-d6a2-3c168a9ea47e/cover_KM0015226_1.jpg/400x400bb.jpg", "https://music.apple.com/us/album/vancouver/1622167330?i=1622167332&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2a/0d/45/2a0d4558-9fd7-9fe9-0cc9-6d455c20dcbe/mzaf_17167495498023979067.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/70/07/f7/7007f789-3730-e11f-5450-984c22e9c0f8/cover_KM0016002_1.jpg/400x400bb.jpg", "https://music.apple.com/us/album/the-invention-of-romance-webtoon-discovery-of-love/1640668121?i=1640668122&uo=4"],
+  null, // 빈지노 - Aqua Man: 디저에서 그때그때 주소를 받아온다
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a4/c5/cd/a4c5cd9d-656f-3da4-bcd7-09dc0d85dedd/mzaf_13926981520489315547.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/07/91/0d/07910df6-5ab5-0867-3be5-900cf9d11018/cover_KM0016894_1.jpg/400x400bb.jpg", "https://music.apple.com/us/album/drowning/1683448653?i=1683448656&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/b5/9d/98/b59d98fd-da28-fc3b-fac0-6597a4d38b36/mzaf_15044846596962205173.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/7c/bd/f4/7cbdf4a9-50e6-ec52-7e54-644c80e6b86d/cover_KM0023526_1.jpg/400x400bb.jpg", "https://music.apple.com/us/album/good-goodbye/1843518967?i=1843518968&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/1a/07/d3/1a07d3ab-ddf4-65de-4a29-186124aa0a4e/mzaf_3754302958448097311.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/74/89/80/748980c9-b88b-5268-7277-faf96e0fa9f5/190295589172.jpg/400x400bb.jpg", "https://music.apple.com/us/album/way-back-home/1403855282?i=1403855287&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/00/53/c6/0053c6f7-6342-7a3d-37c5-60b896948bdb/mzaf_10727579274479911915.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/7c/52/87/7c5287bc-818f-55ed-e607-08b052963632/12UMGIM50914.rgb.jpg/400x400bb.jpg", "https://music.apple.com/us/album/gangnam-style/1445144506?i=1445144527&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/38/86/55/38865538-a1a1-bde9-bb40-a0410396b4e5/mzaf_13204067007966621948.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/3a/10/77/3a1077bc-cfb4-dc63-eb69-bf8bc7d7245e/asset.jpg/400x400bb.jpg", "https://music.apple.com/us/album/dont-go/854908236?i=854908252&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/bf/19/b2/bf19b215-652f-10f3-7c46-015c8e33fb20/mzaf_18317960859887760637.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/c3/64/46/c364465f-6271-8aae-93a8-b9979d2befe5/20UMGIM82075.rgb.jpg/400x400bb.jpg", "https://music.apple.com/us/album/pretty-savage/1533894050?i=1533894675&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/7e/67/f5/7e67f531-f93e-c3ca-4fc4-10364af3fb53/mzaf_11459424258601137084.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1c/5e/4a/1c5e4a1b-96bf-9df9-d468-aeccc45e2e3e/093624833550.jpg/400x400bb.jpg", "https://music.apple.com/us/album/earthquake/1794049581?i=1794049591&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/e2/d9/4b/e2d94b91-40b9-d593-763b-865408a1a8a2/mzaf_5679442959121899331.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/9e/e8/6e/9ee86ed8-4dcf-ac99-e49a-95fb2151b4ac/8809928951515_Cover.jpg/400x400bb.jpg", "https://music.apple.com/us/album/welcome-to-the-show/1732319005?i=1732319011&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/72/13/4a/72134a42-816f-397f-2f22-f2fc125cd85f/mzaf_11405617364480415132.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/9c/b4/80/9cb480c6-67b9-07b1-f76d-ca3714ad416a/888735956829.png/400x400bb.jpg", "https://music.apple.com/us/album/iconic-heart-korean-version/6816814497?i=6816814498&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/99/99/7a/99997a0f-d9eb-bfd4-32fc-1e71cce95c43/mzaf_3667811440805358624.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/b9/40/bf/b940bf84-9f10-15e6-423f-3cdca2bbdd21/823375411949_Cover.jpg/400x400bb.jpg", "https://music.apple.com/us/album/youre-under-arrest/6818511623?i=6818511627&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b0/d2/0f/b0d20fdb-b402-cd95-48a2-3a7bd9cada41/mzaf_11607706321025427027.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/07/82/06/078206df-b63f-d1e6-4c62-d56e69949b30/885288015478.jpg/400x400bb.jpg", "https://music.apple.com/us/album/pop-off-pop-off/6796609538?i=6796609794&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/40/43/b8/4043b833-ec96-7807-fd8c-f74a62e777f3/mzaf_2462934578689260207.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/47/9c/af/479caf36-9941-3b8e-51f5-98e761463502/888272190403_Cover.jpg/400x400bb.jpg", "https://music.apple.com/us/album/neon/6820428726?i=6820428730&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/29/50/39/295039aa-42fd-b70d-7bac-cf1076f26142/mzaf_4797464221093284603.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/95/98/a0/9598a090-7948-5bf1-a6ac-7fde80d26874/888735955211_Cover.jpg/400x400bb.jpg", "https://music.apple.com/us/album/lemonade/1893742002?i=1893742010&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4d/f8/ec/4df8ec06-579b-0b92-1c4d-d8714cc5d1bc/mzaf_8361635933595309894.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/bf/68/ca/bf68ca64-4acd-543f-bc78-455f11f06105/196922889738_Cover.jpg/400x400bb.jpg", "https://music.apple.com/us/album/how-sweet/1744448415?i=1744448416&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/94/d6/aa/94d6aab6-6654-5aca-dbf8-9874b7975bcd/mzaf_16231939766265640228.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/bf/68/ca/bf68ca64-4acd-543f-bc78-455f11f06105/196922889738_Cover.jpg/400x400bb.jpg", "https://music.apple.com/us/album/bubble-gum/1744448415?i=1744448549&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/41/ce/f9/41cef96a-6b48-2ddd-72a8-f479e7a1c752/mzaf_5570335600994446876.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ab/ce/d6/abced6f6-2b90-c230-eb4b-e146734a3a22/196922907821_Cover.jpg/400x400bb.jpg", "https://music.apple.com/us/album/supernatural/1750576829?i=1750576834&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e5/7b/b0/e57bb09d-52c7-4fbd-1cd4-34c5bf3191fd/mzaf_15060284439168925693.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/4e/64/34/4e64344b-3ac6-c503-2c41-257a15401416/192641873096_Cover.jpg/400x400bb.jpg", "https://music.apple.com/us/album/cookie/1635469682?i=1635469854&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a7/d4/4a/a7d44a6d-0044-36dc-4061-a90fb469c849/mzaf_14382190698601624004.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/48/96/08/4896085e-b550-cb0a-3e5b-1f203521cb82/196922265464_Cover.jpg/400x400bb.jpg", "https://music.apple.com/us/album/omg/1659513441?i=1659513445&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/85/f3/08/85f30899-e93c-35e2-4742-df57fc2d3552/mzaf_14134842621180071043.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/4e/64/34/4e64344b-3ac6-c503-2c41-257a15401416/192641873096_Cover.jpg/400x400bb.jpg", "https://music.apple.com/us/album/hype-boy/1635469682?i=1635469851&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/13/33/80/13338088-6e32-3cb4-818b-d3d5b4d46c60/mzaf_6427935611641023860.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/4e/64/34/4e64344b-3ac6-c503-2c41-257a15401416/192641873096_Cover.jpg/400x400bb.jpg", "https://music.apple.com/us/album/attention/1635469682?i=1635469694&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/85/72/66/8572665a-d35f-ce5d-43c5-9ae4b69b4b46/mzaf_2317272666428796662.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/f6/29/42/f629426e-92fe-535c-cbe4-76e70850819b/196922287107_Cover.jpg/400x400bb.jpg", "https://music.apple.com/us/album/ditto/1657231957?i=1657231962&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/a0/0c/47/a00c4790-3bbe-c669-fc8b-d8779508b512/mzaf_4170831274187670095.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/63/e5/e2/63e5e2e4-829b-924d-a1dc-8058a1d69bd4/196922462702_Cover.jpg/400x400bb.jpg", "https://music.apple.com/us/album/super-shy/1692686264?i=1692686518&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/fb/eb/dc/fbebdc04-d035-0b34-6df7-7c7e73e1c5ce/mzaf_1666920854414573023.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/d3/4b/7e/d34b7e1e-af3b-43b6-2949-7a8c652a1bc9/196922462726_Cover.jpg/400x400bb.jpg", "https://music.apple.com/us/album/eta/1695951888?i=1695951900&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/08/ba/31/08ba31ee-fc5d-de39-e182-ab96cb59e3ee/mzaf_8310719789776113219.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e2/a7/e5/e2a7e51b-0d31-80c3-39f5-e5153a680cdb/8800370421656.jpg/400x400bb.jpg", "https://music.apple.com/us/album/whenever-feat-junny/6773636902?i=6773636907&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/39/c5/23/39c52319-a5cb-6bfd-7c36-10e1126f837d/mzaf_7750304000988123399.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d9/e1/62/d9e162a7-7125-6cd0-2df5-a4a3c909c285/cover_KM0025140_1.jpg/400x400bb.jpg", "https://music.apple.com/us/album/nostalgia/6805367597?i=6805367598&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/fb/43/cb/fb43cbc6-1d69-3dbc-862d-2ba2299397aa/mzaf_7798086216406469877.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/a1/7b/78/a17b782e-c4bc-32e4-db3d-ba59ca2f10fd/738676855920_Cover.jpg/400x400bb.jpg", "https://music.apple.com/us/album/congratulations/1689197443?i=1689197737&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9d/33/73/9d33735f-1385-c846-feb6-cb2c916bd211/mzaf_3785962811610331092.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/eb/19/90/eb199068-bebf-179c-4b3b-4099619e4726/8809603542342_Cover.jpg/400x400bb.jpg", "https://music.apple.com/us/album/aeao/1615714661?i=1615714663&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c5/e1/d2/c5e1d24b-5ee6-974e-9579-e36a2858c41e/mzaf_15283787365828349651.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/2b/0e/e8/2b0ee80e-eae3-aff6-9ca7-01cf7a830c78/888735951398.png/400x400bb.jpg", "https://music.apple.com/us/album/butterflies/1796402197?i=1796402203&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f2/8f/8d/f28f8d08-1191-c695-cb1d-8acf32a47499/mzaf_3647929822226508801.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/ec/b8/28/ecb82854-ca50-5b3f-977a-7667afbd94e0/799975599892_Cover.jpg/400x400bb.jpg", "https://music.apple.com/us/album/full-moon-feat-lena/1698667672?i=1698667675&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/59/ff/16/59ff16b6-146a-4589-f92c-712e95ad1b9c/mzaf_6309082749109761561.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/bc/cd/10/bccd1053-e9f5-cbff-1cfd-23f83b726c99/888735956256.png/400x400bb.jpg", "https://music.apple.com/us/album/surfin-boy/6794291724?i=6794291725&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/88/ea/e5/88eae5a0-e6b7-f7bf-c764-3264fa64041f/mzaf_7367784822013036863.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/c8/0a/6d/c80a6df9-e55a-fb83-0311-f4776984ac67/mzm.lasidxkv.jpg/400x400bb.jpg", "https://music.apple.com/us/album/hymn-for-the-weekend/1053933969?i=1053934844&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/62/36/da/6236da77-ae2c-bed4-ac7b-df498a2e52fa/mzaf_3171945363118279684.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/24/bf/b2/24bfb261-e33d-7b7b-5765-d70753af65dd/06UMGIM25073.rgb.jpg/400x400bb.jpg", "https://music.apple.com/us/album/six-days-feat-mos-def-remix/1434528061?i=1434529344&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/75/e2/6b/75e26b50-3387-e4dc-afac-985a9ebf2b74/mzaf_806037102183501565.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/ee/a7/30/eea730c4-3d0e-a6d0-3481-76997cc3d07a/888272121469_Cover.jpg/400x400bb.jpg", "https://music.apple.com/us/album/on-the-street-feat-ash-island/1702123113?i=1702123117&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ea/b4/25/eab425c4-eb7d-2a93-060c-658546351088/mzaf_14094138891772943357.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/c3/c5/84/c3c5844d-602e-e7b7-1efa-2b6bdddc9141/196874851814.jpg/400x400bb.jpg", "https://music.apple.com/us/album/drip/6819587309?i=6819587772&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d7/4a/84/d74a84d5-9afa-761e-b632-baab55c2a23b/mzaf_11865500880477235553.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/89/59/6a/89596ab9-fa3c-8d08-4d95-a6450fa2013c/886449400515.jpg/400x400bb.jpg", "https://music.apple.com/us/album/stay/1574968878?i=1574968888&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3c/01/ff/3c01ff94-4e8c-dcf8-ccc8-358247a1653b/mzaf_16771464331019485887.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/43/57/d5/4357d568-0e6a-87e3-f822-42e074a3c5c4/cover-_DS.jpg/400x400bb.jpg", "https://music.apple.com/us/album/autumn-morning/1286574371?i=1286574372&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3e/51/b8/3e51b897-3224-8b33-4a55-0fafd90cfa98/mzaf_4753091584579098914.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/b6/d7/03/b6d70395-380c-42b1-6cab-04d51c1c4d9d/cover_KM0014526_1.jpg/400x400bb.jpg", "https://music.apple.com/us/album/drama/1602185213?i=1602185214&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/05/5f/72/055f725b-623b-073e-cadb-04c88eea2f3e/mzaf_4121315245673499980.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/7f/ca/13/7fca1315-9134-7937-b159-367bbed08dfa/AKMU_LoveLee_Cover_4000x4000.jpg/400x400bb.jpg", "https://music.apple.com/us/album/frys-dream/1702810041?i=1702810043&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/75/42/8e/75428efd-bf7c-922a-253a-dcc9f812eddc/mzaf_9614853286254962096.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/7f/ca/13/7fca1315-9134-7937-b159-367bbed08dfa/AKMU_LoveLee_Cover_4000x4000.jpg/400x400bb.jpg", "https://music.apple.com/us/album/love-lee/1702810041?i=1702810042&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/92/1f/f2/921ff25d-2418-2c98-2bfd-fc8bead6fa69/mzaf_5932019067145072810.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/d7/df/3a/d7df3a41-589d-bc03-6a2e-013d182037cc/22UMGIM46438.rgb.jpg/400x400bb.jpg", "https://music.apple.com/us/album/fall-in-love-alone/1621334052?i=1621334053&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/6d/92/db/6d92db6b-5651-7a87-5d9d-62a03cbc77f4/mzaf_9745955291353832742.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/0e/e2/a8/0ee2a8a5-1c89-ac7e-9777-8acc01028489/888272086744_Cover.jpg/400x400bb.jpg", "https://music.apple.com/us/album/ling-ling/1587319204?i=1587319446&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d6/1a/a0/d61aa000-f06f-9303-f5e5-69777e37f52f/mzaf_4619040665706353488.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/b2/11/b3/b211b378-5de3-46e4-2344-c5eda8bc8276/738676856637_Cover.jpg/400x400bb.jpg", "https://music.apple.com/us/album/you-were-beautiful/1689198298?i=1689198306&uo=4"],
+  ["https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1a/88/d6/1a88d692-db76-4e2e-7971-6306efb3bcee/mzaf_5848077976167039362.plus.aac.p.m4a", "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/70/b7/70/70b770db-5cb2-df3c-2c9e-a070f668d91c/8809649887759.jpg/400x400bb.jpg", "https://music.apple.com/us/album/%EA%B3%A0%EB%B0%B1/1449535556?i=1449535562&uo=4"],
+];
+
+const all = songs.map(([title, artist, who], i) => ({ title, artist, who, clip: clips[i], key: `${artist} - ${title}` }));
 const $ = id => document.getElementById(id);
+const START = 10; // 미리듣기는 처음이 서서히 커지므로 조금 뒤부터
 const STEPS = [1, 2, 5], POINTS = [3, 2, 1];
-let deck = [], at = 0, score = 0, hits = 0, missed = [], step = 0, done = false, mode = "pick", part = "mid", token = 0;
-let player, ready = false, offset = null, timer = 0, loaded = null;
+let deck = [], at = 0, score = 0, hits = 0, missed = [], step = 0, done = false, mode = "pick", offset = START, timer = 0;
+let sound = null, soundOf = null;
+const ready = new Map(); // 곡 → 미리 받아둔 오디오
 
 const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const show = id => ["home", "game", "end"].forEach(s => $(s).hidden = s !== id);
@@ -221,52 +214,44 @@ const radio = n => document.querySelector(`input[name=${n}]:checked`).value;
 
 $("total").textContent = all.length;
 $("counts").innerHTML = [all.length, 20, 10].map((n, i) => `<label><input type="radio" name="count" value="${n}" ${i ? "" : "checked"}>${i ? n + "문제" : `전체 ${n}곡`}</label>`).join("");
-$("fileWarn").hidden = location.protocol !== "file:";
 
-window.onYouTubeIframeAPIReady = () => {
-  player = new YT.Player("yt", {
-    width: "100%", height: "100%",
-    playerVars: { playsinline: 1, rel: 0, controls: 1 },
-    events: {
-      onReady: () => { ready = true; if (!$("game").hidden) $("msg").textContent = "버튼을 누르면 들려줘요"; },
-      onError: () => { stop(); loaded = null; $("msg").textContent = "이 영상은 지금 재생이 안 돼요. 정답을 보고 넘어가 주세요."; },
-    },
+// 디저 미리듣기 주소는 15분이면 만료돼서 필요할 때 새로 받는다
+function deezer(id) {
+  return new Promise((ok, no) => {
+    const cb = "dz" + Math.random().toString(36).slice(2), s = document.createElement("script");
+    const end = () => { delete window[cb]; s.remove(); };
+    window[cb] = d => { end(); d.preview ? ok([d.preview, d.album?.cover_big || "", d.link]) : no(new Error("no preview")); };
+    s.onerror = () => { end(); no(new Error("deezer")); };
+    s.src = `https://api.deezer.com/track/${id}?output=jsonp&callback=${cb}`; document.head.append(s);
   });
-};
+}
+function load(s) {
+  if (!ready.has(s)) ready.set(s, (async () => {
+    const [url, art, link] = s.clip || await deezer(1764896067);
+    const a = new Audio(); a.preload = "auto"; a.src = url;
+    await new Promise((ok, no) => { a.oncanplay = ok; a.onerror = () => no(new Error("audio")); a.load(); setTimeout(ok, 8000); });
+    a.currentTime = START;
+    return { a, art, link };
+  })().catch(e => { ready.delete(s); throw e; }));
+  return ready.get(s);
+}
 
-// 광고 중에는 가림막을 걷어 건너뛸 수 있게 하고, 노래가 시작되면 다시 가린다
-function adMode(on) { $("ad").hidden = !on; $("cover").hidden = on || done; }
-function stop() { adMode(false); clearInterval(timer); token++; $("play").classList.remove("on"); if (ready) player.pauseVideo(); }
+function stop() { clearInterval(timer); if (sound) sound.pause(); $("play").classList.remove("on"); }
 
-// 실제로 재생된 시간을 재서 정확히 n초 뒤에 멈춘다 (버퍼링 시간은 세지 않음)
-function snippet() {
+async function snippet() {
   if (done) return;
-  if (!ready) { $("msg").textContent = "플레이어를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요."; return; }
   stop();
-  const s = deck[at], my = token, len = STEPS[step];
-  const fresh = loaded !== s.id;
-  $("msg").textContent = "불러오는 중…";
-  player.unMute(); player.setVolume(100);
-  if (fresh) { player.loadVideoById(s.id, offset); loaded = s.id; }
-  else { player.seekTo(offset, true); player.playVideo(); }
-  let from = null, wait = 0, off = 0, moved = 0, last = null;
-  timer = setInterval(() => {
-    if (my !== token) return;
-    if (player.getVideoData()?.video_id !== s.id) return;
-    const t = player.getCurrentTime();
-    const st = player.getPlayerState();
-    if (st !== 1 || t < offset - .5 || t > offset + len + 3) {
-      // 광고는 '재생 중' 상태가 아닌데도 시간이 흐른다
-      if (st !== 1 && last !== null && t > last && ++moved > 2) adMode(true);
-      last = t;
-      if (st === 1 && ++off > 50) { off = 0; player.seekTo(offset, true); }
-      if ($("ad").hidden && ++wait > 600) { stop(); $("msg").textContent = "재생이 늦어지고 있어요. 다시 눌러 주세요."; }
-      return;
-    }
-    if (!$("ad").hidden) adMode(false);
-    if (from === null) { if (t <= offset) return; from = t; $("play").classList.add("on"); $("msg").textContent = "♪"; }
-    if (t - from >= len - .04) { stop(); $("msg").textContent = "무슨 노래일까요?"; }
-  }, 20);
+  const s = deck[at], len = STEPS[step];
+  try {
+    if (soundOf !== s) { $("msg").textContent = "불러오는 중…"; const r = await load(s); if (deck[at] !== s || done) return; sound = r.a; soundOf = s; }
+    const a = sound; stop();
+    a.currentTime = offset; await a.play();
+    if (deck[at] !== s || done) return;
+    clearInterval(timer);
+    const from = a.currentTime;
+    $("play").classList.add("on"); $("msg").textContent = "♪";
+    timer = setInterval(() => { if (a.currentTime - from >= len - .02) { stop(); $("msg").textContent = "무슨 노래일까요?"; } }, 10);
+  } catch (e) { if (e.name !== "AbortError") $("msg").textContent = "음악을 불러오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요."; }
 }
 
 function begin(list) {
@@ -275,12 +260,12 @@ function begin(list) {
 }
 
 function question() {
-  stop(); done = false; step = 0; const s = deck[at];
-  offset = part === "intro" ? 0 : startAt[s.key] ?? Math.round(s.len * .35);
+  stop(); done = false; step = 0; offset = START; sound = soundOf = null; const s = deck[at];
+  load(s).catch(() => {}); if (deck[at + 1]) load(deck[at + 1]).catch(() => {}); // 다음 곡까지 미리 받아 바로 나오게
   $("no").textContent = `${at + 1} / ${deck.length}`; $("score").textContent = `${score}점`;
   $("bar").style.width = `${at / deck.length * 100}%`;
-  $("cover").hidden = false; $("ask").hidden = false; $("answer").hidden = true;
-  $("msg").textContent = ready ? "버튼을 누르면 들려줘요" : "플레이어를 불러오는 중…";
+  $("stage").hidden = false; $("ask").hidden = false; $("answer").hidden = true;
+  $("msg").textContent = "버튼을 누르면 들려줘요";
   $("reveal").textContent = mode === "host" ? "정답 보기" : "모르겠어요";
   label(); $("opts").innerHTML = "";
   if (mode === "pick") mix([s, ...mix(all.filter(x => x !== s)).slice(0, 3)]).forEach(o => {
@@ -308,14 +293,17 @@ function record(ok) {
 function answer(ok, btn) {
   if (done) return; 
   const s = deck[at]; stop(); done = true;
-  $("cover").hidden = true; $("ask").hidden = true; $("answer").hidden = false;
+  $("stage").hidden = true; $("ask").hidden = true; $("answer").hidden = false;
   $("aTitle").textContent = s.title; $("aArtist").textContent = s.artist; $("aWho").textContent = `${s.who.join(", ")} 추천`;
   $("opts").querySelectorAll("button").forEach(b => { b.disabled = true; if (b.dataset.key === s.key) b.classList.add("right"); });
   if (btn && !ok) btn.classList.add("wrong");
-  if (ready) { // 정답 공개 후에는 노래를 이어서 들려준다
-    if (loaded === s.id) { player.seekTo(offset, true); player.playVideo(); }
-    else { player.loadVideoById(s.id, offset); loaded = s.id; }
-  }
+  $("art").hidden = true; $("aLink").textContent = "";
+  load(s).then(({ a, art, link }) => { // 정답 공개 후에는 노래를 이어서 들려준다
+    if (deck[at] !== s || !done) return;
+    sound = a; soundOf = s; a.currentTime = offset; a.play().catch(() => {});
+    if (art) { $("art").src = art; $("art").hidden = false; }
+    const l = document.createElement("a"); l.href = link; l.target = "_blank"; l.rel = "noopener"; l.textContent = s.clip ? "Apple Music에서 전체 듣기" : "Deezer에서 전체 듣기"; $("aLink").append(l);
+  }).catch(() => {});
   if (ok === null) { $("verdict").textContent = "정답은"; $("hit").hidden = $("fail").hidden = false; $("next").hidden = true; }
   else record(ok);
 }
@@ -328,13 +316,13 @@ function finish() {
   $("fText").textContent = n ? `${n}문제 중 ${hits}곡을 맞혔어요.${missed.length ? " 아래는 놓친 곡이에요." : " 전부 맞혔어요!"}` : "아직 푼 문제가 없어요.";
   $("retry").hidden = !missed.length; $("miss").innerHTML = "";
   missed.forEach(s => { const li = document.createElement("li"), a = document.createElement("a");
-    a.href = `https://www.youtube.com/watch?v=${s.id}`; a.target = "_blank"; a.rel = "noopener"; a.textContent = `${s.artist} - ${s.title}`; li.append(a); $("miss").append(li); });
+    a.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(s.key)}`; a.target = "_blank"; a.rel = "noopener"; a.textContent = `${s.artist} - ${s.title}`; li.append(a); $("miss").append(li); });
 }
 
-$("go").onclick = () => { mode = radio("mode"); part = radio("part"); begin(mix(all).slice(0, +radio("count"))); };
+$("go").onclick = () => { mode = radio("mode"); begin(mix(all).slice(0, +radio("count"))); };
 $("play").onclick = snippet;
 $("more").onclick = () => { step++; label(); snippet(); };
-$("other").onclick = () => { offset = Math.round(deck[at].len * (.15 + Math.random() * .6)); snippet(); };
+$("other").onclick = () => { offset = 3 + Math.random() * 20; snippet(); };
 $("reveal").onclick = () => answer(mode === "host" ? null : false);
 $("hit").onclick = () => record(true); $("fail").onclick = () => record(false);
 $("next").onclick = next; $("quit").onclick = finish;
@@ -345,6 +333,5 @@ document.addEventListener("keydown", e => {
   else if (!done && mode === "pick" && /^[1-4]$/.test(e.key)) $("opts").children[e.key - 1].click();
 });
 </script>
-<script src="https://www.youtube.com/iframe_api"></script>
 </body>
 </html>
